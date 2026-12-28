@@ -5,18 +5,61 @@
 
   display: flex;
   width: 90%;
+  // whole pixels, so that both lines sit exactly as far from their edges
+  @supports (width: round(1px, 1px)) {
+    width: calc(100% - 2 * round(5vw, 1px));
+  }
   min-height: 0;
   background: var(--color-black-10);
   backdrop-filter: blur(1px);
-  border-left: 0.1rem solid var(--color-primary-70);
-  border-right: 0.1rem solid var(--color-primary-70);
+  border-left: 1px solid var(--color-primary-70);
+  border-right: 1px solid var(--color-primary-70);
   z-index: -1;
 }
 
 .main-content {
-  @include mixins.displayFlex($ai: flex-start);
-  width: 100%;
-  padding: 1.5rem 1rem;
+  @include mixins.displayFlex($jc: flex-start, $ai: stretch, $fd: column);
+  // The trail (Trail.scss) is drawn over the frame's left line. main reaches --trail-x past that
+  // line, so the light's glow and the section nodes are not cut off at the edge.
+  --trail-x: 1rem;
+  --inset: 1rem; // between the frame and the content
+  --gutter: calc(var(--trail-x) + 1px + var(--inset));
+  container-type: size;
+  flex: 1;
+  margin-left: calc(-1 * (var(--trail-x) + 1px));
+  padding: 1.5rem var(--inset) 1.5rem var(--gutter);
   overflow-x: hidden;
   overflow-y: scroll;
+}
+
+// Each section lays its content out centred and top-aligned
+.page-section {
+  @include mixins.displayFlex($ai: flex-start);
+  flex-shrink: 0;
+  width: 100%;
+
+  // the padding keeps a divider clear of the header when the page lands on its section
+  & + & {
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+  }
+}
+
+// Sections after the first open with a divider (.section-head) above their content
+#experience,
+#projects {
+  flex-direction: column;
+  align-items: center;
+}
+
+// "about" takes the first screen; where there is room, the next divider peeks in below it
+#about {
+  min-height: calc(100cqh - 5.5rem);
+}
+
+// Focus targets for the skip link and navigation, not something to interact with
+.main-content:focus-visible,
+.page-section:focus-visible,
+.skills-container:focus-visible {
+  outline: none;
 }

@@ -3,10 +3,10 @@
   width: 12px;
   height: 12px;
   background: radial-gradient(
-                  circle,
-                  rgba(255, 255, 255, 0.9) 0%,
-                  rgba(255, 255, 255, 0.3) 70%,
-                  transparent 100%
+    circle,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.3) 70%,
+    transparent 100%
   );
   border-radius: 50%;
   pointer-events: none;
@@ -46,37 +46,37 @@
   // Color variations
   &--white {
     background: radial-gradient(
-                    circle,
-                    rgba(255, 255, 255, 1) 0%,
-                    rgba(255, 255, 255, 0.7) 50%,
-                    transparent 100%
+      circle,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(255, 255, 255, 0.7) 50%,
+      transparent 100%
     );
   }
 
   &--gold {
     background: radial-gradient(
-                    circle,
-                    rgba(255, 215, 0, 1) 0%,
-                    rgba(255, 215, 0, 0.7) 50%,
-                    transparent 100%
+      circle,
+      rgba(255, 215, 0, 1) 0%,
+      rgba(255, 215, 0, 0.7) 50%,
+      transparent 100%
     );
   }
 
   &--blue {
     background: radial-gradient(
-                    circle,
-                    rgba(135, 206, 235, 1) 0%,
-                    rgba(135, 206, 235, 0.7) 50%,
-                    transparent 100%
+      circle,
+      rgba(135, 206, 235, 1) 0%,
+      rgba(135, 206, 235, 0.7) 50%,
+      transparent 100%
     );
   }
 
   &--pink {
     background: radial-gradient(
-                    circle,
-                    rgba(255, 192, 203, 1) 0%,
-                    rgba(255, 192, 203, 0.7) 50%,
-                    transparent 100%
+      circle,
+      rgba(255, 192, 203, 1) 0%,
+      rgba(255, 192, 203, 0.7) 50%,
+      transparent 100%
     );
   }
 }

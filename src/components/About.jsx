@@ -1,24 +1,23 @@
-import React, {useEffect, useState} from 'react';
-import {useApplicationContext} from "../contexts/ContextProvider.jsx";
+import { useEffect, useState } from "react";
+import { useApplicationContext } from "../hooks/useApplicationContext.js";
+import { PROFILES } from "../constants/site.js";
+import ExternalLink from "./ExternalLink.jsx";
+import { readStored, writeStored } from "../utils/storage.js";
 import "../styles/About.scss";
 
 const About = () => {
   const { username, setUsername } = useApplicationContext();
-  const [tempUsername, setTempUsername] = useState("");
+  const [draft, setDraft] = useState(null); // what is being typed; null while not editing
   const [glowing, setGlowing] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
-    const seenBubble = localStorage.getItem("seenBubble");
-    const storedUsername = localStorage.getItem("username");
-    if(seenBubble && storedUsername) {
-      setUsername(storedUsername)
+    const seenBubble = readStored("seenBubble");
+    const storedUsername = readStored("username");
+    if (seenBubble && storedUsername) {
+      setUsername(storedUsername);
     }
   }, [setUsername]);
-
-  useEffect(() => {
-    setTempUsername(username);
-  }, [username]);
 
   useEffect(() => {
     const trigger = setTimeout(() => {
@@ -36,17 +35,17 @@ const About = () => {
   }, [username]);
 
   const handleOnBlur = () => {
-    const value = tempUsername.trim();
-    if(value !== "") {
-      localStorage.setItem("username", value);
+    const value = (draft ?? "").trim();
+    if (value !== "") {
+      writeStored("username", value);
       setUsername(value);
     }
-    else setTempUsername(username);
+    setDraft(null);
   };
 
   return (
     <div className="about">
-      <h4 className="h4">about me</h4>
+      <h2 className="h4">about me</h2>
       <div className="about-content">
         <div className={`about-content-body ${isExpanded ? "expanded" : ""}`}>
           <p>
@@ -57,63 +56,57 @@ const About = () => {
                 <input
                   id="username"
                   type="text"
-                  value={tempUsername}
-                  onChange={(e) => setTempUsername(e.target.value)}
+                  value={draft ?? username}
+                  onChange={(e) => setDraft(e.target.value)}
                   onBlur={handleOnBlur}
-                  className={`username-field ${glowing? 'glow': ''}`}
+                  className={`username-field ${glowing ? "glow" : ""}`}
                   autoComplete="off"
                 />
               </>
             )}
-            , i'm <strong>srinidhi v</strong>, a computer science graduate from nie
-            mysuru '25. i'm from mysuru, karnataka, and currently working at
-            thoughtworks as an application developer. there, i'm exploring ai and its ecosystem, 
-            focusing on intelligent tools and agent-based systems through hands-on experimentation.
+            , i'm <strong>srinidhi v</strong>, a computer science graduate from nie mysuru '25. i'm
+            from mysuru, karnataka, and currently working at thoughtworks as an application
+            developer.
           </p>
           <p>
-            although i chose biology during puc, i
-            always had an interest in coding. and when i started to code, i 
-            started liking problem-solving through programming{" "}
-            (my{" "}
-            <a
-              href="https://leetcode.com/u/srinidhiV2107/"
-              target="_blank"
-              rel="noopener noreferrer"
+            i've always enjoyed figuring things out and solving problems. for me, coding feels a bit
+            like a game. there's a certain satisfaction in finally cracking a problem you've been
+            stuck on for hours. i also spend some time solving problems on{" "}
+            <ExternalLink
+              href={PROFILES.leetcode}
               className="profile-link"
+              event="profile_click"
+              eventParams={{ network: "leetcode" }}
             >
               leetcode
-            </a>{" "}
+            </ExternalLink>{" "}
             and{" "}
-            <a
-              href="https://www.hackerrank.com/profile/srinidhi01nov"
-              target="_blank"
-              rel="noopener noreferrer"
+            <ExternalLink
+              href={PROFILES.hackerrank}
               className="profile-link"
+              event="profile_click"
+              eventParams={{ network: "hackerrank" }}
             >
               hackerrank
-            </a>{" "}
-            profiles). for me, coding feels like a game - of course it's challenging,
-            but that feeling when you finally crack a tough problem is totally worth
-            it.
+            </ExternalLink>
+            . i enjoy building things for the web, particularly the blend of design and engineering.
+            i'm into frontend development and thoughtful interfaces, though i enjoy working on the
+            backend just as much. (sometimes css chaos does make backend look very appealing!)
           </p>
           <p>
-            i'm passionate about frontend design (though i'm into full stack too) and
-            love bringing ideas to life on the web. with that said, there are times
-            when css chaos makes me love the logic-driven work of backend even more
-            :).
+            outside of tech, i enjoy drawing, playing badminton, and occasionally overthinking a
+            chess position. i'm also fond of south indian cinema and the marvel cinematic universe,
+            with robert downey jr.'s portrayal of iron man remaining one of my favourites. and with
+            ai getting better by the day, perhaps we're slowly entering the jarvis age after all!
           </p>
           <p>
-            outside of tech, i enjoy drawing, playing badminton, and watching movies. 
-            i enjoy south indian cinema and the marvel cinematic universe, 
-            with robert downey jr.'s portrayal of iron man being one of my favourites.
-          </p>
-          <p>
-            that's a little about me. feel free to explore the rest of my site, and
-            thank you for visiting my space!
+            that's a little about me. i'm usually curious about something, learning something, or
+            trying to build something. thanks for stopping by!
           </p>
         </div>
 
         <button
+          type="button"
           className="read-more-btn"
           onClick={() => setIsExpanded((prev) => !prev)}
           aria-expanded={isExpanded}

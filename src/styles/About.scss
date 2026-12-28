@@ -6,7 +6,7 @@
   justify-content: flex-start;
   gap: 1rem;
 
-  > h4 {
+  > h2 {
     font-size: clamp(1.1rem, 0.875rem + 1vw, 2rem);
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
   }
@@ -27,6 +27,10 @@
         strong {
           text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
           font-weight: var(--font-medium);
+        }
+
+        & + p {
+          margin-top: 0.6em;
         }
 
         .profile-link {
@@ -50,6 +54,11 @@
         font-family: var(--ff), sans-serif;
         font-size: clamp(0.8rem, 0.7rem + 0.444vw, 1.2rem);
         box-shadow: 0 0 0 0 transparent;
+
+        &:focus-visible {
+          outline: 0.15rem solid var(--color-signal);
+          outline-offset: 0.1rem;
+        }
 
         &.glow {
           animation: smooth-glow calc(1s + var(--fade-in-duration)) ease-in-out forwards;
@@ -96,7 +105,7 @@
 
 @keyframes smooth-glow {
   0% {
-    box-shadow: 0 0 0 0 rgba(255,255,255,0);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
     transform: scale(1);
   }
   50% {
@@ -104,7 +113,7 @@
     transform: scale(1.02);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255,255,255,0);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
     transform: scale(1);
   }
 }

@@ -6,6 +6,14 @@
   bottom: 0;
   @include mixins.displayFlex($ai: flex-end, $fd: column);
 
+  // The wrapper is as wide as the (closed) form, so it must not swallow taps meant for the
+  // quotes button next to it
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
   @media screen and (max-width: 600px) {
     &[data-form-open="true"] {
       z-index: 1000;
@@ -19,25 +27,29 @@
     border-top-left-radius: 1.2rem;
     border-top: 0.1rem solid var(--color-primary-70);
     border-left: 0.15rem solid var(--color-primary-70);
+    border-right: 0;
+    border-bottom: 0;
     background: transparent;
     backdrop-filter: blur(var(--glass-blur));
+    color: inherit;
+    font: inherit;
     cursor: pointer;
 
     &[data-form-open="true"] {
       background: var(--color-black);
     }
 
-    p,
-    span {
+    .contact-label__text,
+    .arrow-icon {
       transform: skewX(var(--skew-angle));
       text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
     }
 
-    p {
+    .contact-label__text {
       font-size: clamp(0.9rem, 0.649rem + 0.401vw, 1.1rem);
     }
 
-    span {
+    .arrow-icon {
       font-size: clamp(1.2rem, 1.15rem + 0.222vw, 1.4rem);
       background: var(--color-primary-20);
       border: 0.1rem solid var(--color-primary-70);
@@ -45,10 +57,8 @@
       backdrop-filter: blur(var(--glass-blur));
       transition: transform 0.3s ease;
 
-      &.arrow-icon {
-        &.rotated {
-          transform: skewX(var(--skew-angle)) rotate(180deg);
-        }
+      &.rotated {
+        transform: skewX(var(--skew-angle)) rotate(180deg);
       }
     }
   }
@@ -102,21 +112,35 @@
           border-radius: 0.4rem;
           background: transparent;
           backdrop-filter: blur(var(--glass-blur));
-          transition: all 0.3s ease;
+          transition:
+            border-color 0.3s ease,
+            box-shadow 0.3s ease; // not "all": that animates the outline too
 
           &::placeholder {
             color: rgba(255, 255, 255, 0.6);
           }
 
           &:focus {
-            outline: none;
-            border-color: rgba(65, 105, 225, 1);
+            border-color: var(--color-signal);
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+          }
+
+          // The border is the focus ring here; a transparent outline still shows in forced colours
+          &:focus-visible {
+            outline-color: transparent;
+            outline-offset: -0.15rem;
           }
         }
 
         textarea {
           resize: none;
+        }
+
+        // Bot trap: present for crawlers that fill every field, out of sight and reach for people
+        .contact-trap {
+          position: absolute;
+          left: -9999px;
+          opacity: 0;
         }
 
         button {
@@ -130,7 +154,7 @@
           background: var(--color-primary-20);
           backdrop-filter: blur(var(--glass-blur));
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: box-shadow 0.3s ease;
 
           span {
             font-size: clamp(1.1rem, 1.025rem + 0.333vw, 1.4rem);
@@ -141,6 +165,11 @@
             box-shadow: 0 0 15px var(--color-primary-50);
           }
 
+          // inside the edge: the scrolling panel would cut off a ring drawn outside
+          &:focus-visible {
+            outline-offset: -0.15rem;
+          }
+
           &:hover span {
             transform: translateX(4px);
           }
@@ -148,9 +177,15 @@
       }
 
       .status-message {
+        // empty until there is something to say: stays in the page for screen readers, takes no room
+        &:empty {
+          position: absolute;
+        }
+
         color: var(--color-white);
         font-family: inherit;
         font-size: clamp(0.8rem, 0.7rem + 0.444vw, 1.2rem);
+        font-weight: var(--font-regular);
       }
     }
   }

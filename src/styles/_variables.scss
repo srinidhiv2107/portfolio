@@ -4,10 +4,12 @@
   //--palette-primary: 65, 105, 225; // original
   --palette-primary: 80, 110, 200;
   --palette-bg-primary: 13, 13, 13;
+  --palette-signal: 143, 176, 255; // light blue for glows, logo dots and focus rings
 
   --color-white: rgb(var(--palette-white));
   --color-black: rgb(var(--palette-black));
   --color-primary: rgb(var(--palette-primary));
+  --color-signal: rgb(var(--palette-signal));
   --bg-primary: rgb(var(--palette-bg-primary));
 
   --color-black-10: rgba(var(--palette-black), 0.1);
@@ -37,14 +39,14 @@
 
   --fs-h1: clamp(2rem, 1.5625rem + 1.9444vw, 3.75rem); // 32 → 60px
   --fs-h2: clamp(1.75rem, 1.4375rem + 1.3889vw, 3rem); // 28 → 48px
-  --fs-h3: clamp(1.5rem, 1.25rem + 1.1111vw, 2.5rem);  // 24 → 40px
-  --fs-h4: clamp(1.38rem, 1.225rem + 0.6889vw, 2rem);  // 22 → 32px
+  --fs-h3: clamp(1.5rem, 1.25rem + 1.1111vw, 2.5rem); // 24 → 40px
+  --fs-h4: clamp(1.38rem, 1.225rem + 0.6889vw, 2rem); // 22 → 32px
   --fs-h5: clamp(1.25rem, 1.1875rem + 0.2778vw, 1.5rem); // 20 → 24px
   --fs-h6: clamp(1.12rem, 1.0875rem + 0.1444vw, 1.25rem); // 18 → 20px
 
   --fs-p1: var(--fs-h5); // 20 → 24px
   --fs-p2: var(--fs-h6); // 18 → 20px
-  --fs-p3: 1rem;   // 16px
+  --fs-p3: 1rem; // 16px
   --fs-p4: 0.88rem; // 14px
 
   --fs-b1: 0.88rem; // 14px
@@ -62,6 +64,23 @@
   --skew-angle: 36deg;
   --neg-skew-angle: -36deg;
 
+  // Motion: use these instead of ad-hoc values so everything moves with one rhythm.
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); // settles gently; default for most moves
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); // symmetric, for things that travel
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); // slight overshoot, for small pops
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slow: 600ms;
+
   --fade-in-duration: 1s;
-  --shimmer-duration: 1.5s
+  --shimmer-duration: 1.5s;
+}
+
+// Token-driven transitions switch off with the OS "reduce motion" setting.
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
 }

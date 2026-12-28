@@ -5,6 +5,17 @@
   font-weight: $weight;
 }
 
+// Hidden on screen, still read by screen readers and search engines
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @mixin displayFlex($jc: center, $ai: center, $fd: row, $ga: 0, $fwr: nowrap) {
   display: flex;
   justify-content: $jc;
@@ -14,29 +25,41 @@
   flex-wrap: $fwr;
 }
 
-@keyframes mixin-fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+// A solid fill marks something to press; the flat chips around it are only labels.
+@mixin action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 0.1rem solid var(--color-primary);
+  border-radius: 0.5rem;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-family: var(--ff), sans-serif;
+  font-size: clamp(0.6rem, 0.5rem + 0.444vw, 1rem);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+  transition: box-shadow var(--dur-base) var(--ease-in-out);
+
+  .icon {
+    font-size: 1.2em;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0px);
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 0 0.5rem var(--color-primary-70);
+  }
+
+  &:disabled {
+    border-color: var(--color-primary-50);
+    background: transparent;
+    color: var(--color-primary-90);
+    cursor: not-allowed;
   }
 }
 
+// keyframes live in App.scss
 @mixin fadeIn($duration: var(--fade-in-duration)) {
   animation: mixin-fadeIn $duration ease-out;
-}
-
-@keyframes mixin-shimmer {
-  from {
-    background-position: -200% 0;
-  }
-
-  to {
-    background-position: 200% 0;
-  }
 }
 
 @mixin shimmer($duration: var(--shimmer-duration)) {

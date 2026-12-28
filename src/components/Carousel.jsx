@@ -1,56 +1,54 @@
-import React, { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Icon from "./Icon.jsx";
 import "../styles/Carousel.scss";
 
-const Carousel = ({ images }) => {
+const SWIPE_THRESHOLD = 50; // px a touch must travel to count as a swipe
+
+const Carousel = ({ images, title }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imageLoaded, setImageLoaded] = useState({});
 
-  // Handle touch/swipe gestures
+  // Touch/swipe tracking
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
 
-  // Reset to first image when images prop changes
-  useEffect(() => {
-    setCurrentIndex(0);
-    setImageLoaded({});
-  }, [images]);
+  const total = images?.length ?? 0;
 
-  // Handle keyboard navigation
+  const goToPrevious = useCallback(() => {
+    setCurrentIndex((index) => (index === 0 ? total - 1 : index - 1));
+  }, [total]);
+
+  const goToNext = useCallback(() => {
+    setCurrentIndex((index) => (index === total - 1 ? 0 : index + 1));
+  }, [total]);
+
+  // Arrow keys. Re-bound when `total` changes, so wrapping always uses the image
+  // count of the project on screen (the gallery stays mounted when switching projects).
   useEffect(() => {
+    if (total < 2) return;
+
     const handleKeyDown = (e) => {
-      if (e.key === 'ArrowLeft') {
+      if (e.key === "ArrowLeft") {
         e.preventDefault();
         goToPrevious();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === "ArrowRight") {
         e.preventDefault();
         goToNext();
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [total, goToPrevious, goToNext]);
 
   // If no images provided, show placeholder
-  if (!images || images.length === 0) {
+  if (total === 0) {
     return (
       <div className="carousel-placeholder">
         <span>No images available</span>
       </div>
     );
   }
-
-  const goToPrevious = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? images.length - 1 : prevIndex - 1
-    );
-  };
-
-  const goToNext = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex === images.length - 1 ? 0 : prevIndex + 1
-    );
-  };
 
   const handleTouchStart = (e) => {
     setTouchEnd(null);
@@ -62,31 +60,28 @@ const Carousel = ({ images }) => {
   };
 
   const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
+    // compare with null: a touch that starts at x = 0 is still a valid touch
+    if (touchStart === null || touchEnd === null || total < 2) return;
 
     const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    if (isLeftSwipe && images.length > 1) {
-      goToNext();
-    }
-    if (isRightSwipe && images.length > 1) {
-      goToPrevious();
-    }
+    if (distance > SWIPE_THRESHOLD) goToNext();
+    else if (distance < -SWIPE_THRESHOLD) goToPrevious();
   };
 
   const handleImageLoad = (index) => {
-    setImageLoaded(prev => ({ ...prev, [index]: true }));
+    setImageLoaded((prev) => ({ ...prev, [index]: true }));
   };
 
-  const singleImage = images.length === 1;
+  const singleImage = total === 1;
 
   return (
     <div
-      className={`carousel-wrapper ${singleImage ? 'single-image' : ''}`}
+      className={`carousel-wrapper ${singleImage ? "single-image" : ""}`}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={`${title} screenshots`}
       data-current={currentIndex + 1}
-      data-total={images.length}
+      data-total={total}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -94,23 +89,29 @@ const Carousel = ({ images }) => {
       <div
         className="carousel-track"
         style={{
-          transform: `translateX(-${currentIndex * (100 / images.length)}%)`,
-          width: `${images.length * 100}%`
+          transform: `translateX(-${currentIndex * (100 / total)}%)`,
+          width: `${total * 100}%`,
         }}
       >
         {images.map((image, index) => (
           <div
             key={index}
             className="carousel-slide"
-            style={{ width: `${100 / images.length}%` }}
+            style={{ width: `${100 / total}%` }}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${total}`}
+            inert={index !== currentIndex}
           >
             <img
               src={image}
-              alt={`Project screenshot ${index + 1}`}
-              className={`carousel-image ${!imageLoaded[index] ? 'loading' : ''}`}
+              alt={`${title} screenshot`}
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className={`carousel-image ${!imageLoaded[index] ? "loading" : ""}`}
               onLoad={() => handleImageLoad(index)}
               onError={(e) => {
-                e.target.style.display = 'none';
+                e.target.style.display = "none";
                 console.warn(`Failed to load image: ${image}`);
               }}
             />
@@ -118,37 +119,42 @@ const Carousel = ({ images }) => {
         ))}
       </div>
 
-      {!singleImage && images.length > 1 && (
+      {!singleImage && (
         <>
           <button
             className="carousel-button carousel-button--prev"
             onClick={goToPrevious}
-            aria-label="Previous image"
+            aria-label="previous image"
             type="button"
           >
-            <span className="material-symbols-rounded">chevron_left</span>
+            <span className="icon" aria-hidden="true">
+              <Icon name="chevron_left" />
+            </span>
           </button>
 
           <button
             className="carousel-button carousel-button--next"
             onClick={goToNext}
-            aria-label="Next image"
+            aria-label="next image"
             type="button"
           >
-            <span className="material-symbols-rounded">chevron_right</span>
+            <span className="icon" aria-hidden="true">
+              <Icon name="chevron_right" />
+            </span>
           </button>
         </>
       )}
 
-      {/* Dot indicators for multiple images */}
-      {!singleImage && images.length > 1 && images.length <= 10 && (
+      {/* Dot indicators (kept to a sensible number of images) */}
+      {!singleImage && total <= 10 && (
         <div className="carousel-indicators">
           {images.map((_, index) => (
             <button
               key={index}
-              className={`carousel-dot ${index === currentIndex ? 'active' : ''}`}
+              className={`carousel-dot ${index === currentIndex ? "active" : ""}`}
               onClick={() => setCurrentIndex(index)}
-              aria-label={`Go to image ${index + 1}`}
+              aria-label={`go to image ${index + 1}`}
+              aria-current={index === currentIndex}
               type="button"
             />
           ))}

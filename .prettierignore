@@ -1,0 +1,9 @@
+dist
+dist-ssr
+node_modules
+package-lock.json
+# binary and generated assets
+public
+src/assets
+# originals of the images in src/assets, kept out of the build
+assets-src
