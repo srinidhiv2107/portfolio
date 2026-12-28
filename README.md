@@ -58,22 +58,6 @@ scripts/        prerender.js writes the HTML pages after the builds
 assets-src/     original, uncompressed images (the site uses the WebP copies in src/assets)
 ```
 
-## Pages and SEO
-
-The site is one scrolling page with three sections (about, experience, projects), plus a 404 page. `/experience/` and `/projects/` are real URLs that open the page at that section, and the address follows as you scroll. All three are rendered to plain HTML at build time (`npm run build`), so crawlers and link previews read the content without running JavaScript; their canonical address is `/`, which is the only one in `sitemap.xml`. `404.html` is what GitHub Pages serves for any other URL.
-
-Each section has an entry in `PAGES` in `src/constants/site.js`: its URL, title and description. That list feeds the head tags (title, Open Graph, JSON-LD) and the nav tabs. To add a section, add an entry there and its component in `MainContent.jsx`. `public/` holds the static files: `robots.txt`, `og-image.png` (the link preview card) and the icons.
-
-## Behaviour worth knowing
-
-- **Intro:** the welcome animation plays on the first visit to `/` in a browser session, can be skipped (button or Esc), and never plays for visitors who prefer reduced motion. The page underneath is already in the HTML, so crawlers and no-JS visitors never wait for it.
-- **Speech bubble:** six seconds into the home page, a bubble beside the photo asks what to call the visitor (until they skip or finish it). The name is kept in `localStorage` only and fills the greeting and the contact form.
-- **Analytics:** GA4 is off without `VITE_GA_MEASUREMENT_ID`, on `localhost`, and for visitors who send Do Not Track or Global Privacy Control. One `page_view` is sent per visit and one `section_view` per section reached; the other custom events are `profile_click`, `project_link_click`, `gallery_open` and `contact_submit`. Mark the ones you care about as key events in GA, and in the data stream's enhanced measurement settings switch off "page changes based on browser history events", or scrolling counts as page views.
-- **Contact form:** sent with EmailJS (rate limited to one message per 15 seconds, plus a hidden honeypot field for bots).
-- **The trail:** the frame's left line doubles as a git branch (`src/hooks/useTrail.js`, `src/styles/Trail.scss`). It lights up to where the visitor is reading, and the section dividers are its commits. Any element with `data-node` inside `.journey` lights up with it.
-- **Motion and accessibility:** entries below the fold ease in as they are scrolled to and the stars drift with the scroll; everything animated respects `prefers-reduced-motion` (see the end of `src/App.scss` and `SpaceBackground.scss`). The screenshot viewer is a native `<dialog>`, there is a skip link, and the site is checked with axe-core.
-- **Fonts, icons and images:** Space Grotesk is self-hosted (`src/assets/fonts`) and the UI icons are inline Material Symbols (`src/components/Icon.jsx`), so neither needs a third-party request. Images are WebP; to add a screenshot, convert it (`cwebp -q 82 file.png -o file.webp`), put the WebP in `src/assets/project-images` and keep the original in `assets-src/`.
-
 ## Deployment
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: install, lint, format check, build, then deploy to GitHub Pages. Pull requests run the same checks without deploying. The custom domain is configured in the repository's Pages settings.
