@@ -1,4 +1,5 @@
 @use "sass:list";
+@use "./styles/fonts";
 @use "./styles/variables";
 @use "./styles/typography";
 @use "./styles/mixins";
@@ -10,16 +11,51 @@
   text-decoration: none;
 }
 
+// Headings carry no default look; the typography classes (.h1 to .h6, .title, ...) set it.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+// Text for screen readers and search engines that adds no visible element.
+.visually-hidden {
+  @include mixins.visually-hidden;
+}
+
+// Icons are inline SVGs sized by font-size, like an icon font: 24px unless a rule says otherwise.
+.icon {
+  display: inline-flex;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
 *::-webkit-scrollbar {
   display: none;
 }
 
-html, body {
+// A real page colour (the starfield sits on top of it): no white flash while loading or when
+// scrolling past the edge, and assistive tools see the true backdrop.
+html {
+  background-color: #02030e;
+}
+
+html,
+body {
   position: relative;
   width: 100vw;
   height: 100vh;
-  font-family: var(--ff), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: transparent;
+  font-family:
+    var(--ff),
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   color: var(--color-white);
   overflow: hidden;
 }
@@ -29,21 +65,98 @@ a {
   color: var(--color-white);
 }
 
+// Visible keyboard focus everywhere; :where() keeps specificity at zero so components can override.
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 0.15rem solid var(--color-signal);
+  outline-offset: 0.2rem;
+}
+
+@keyframes mixin-fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes mixin-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+
+  to {
+    background-position: 200% 0;
+  }
+}
+
+// Items of a page rise in one after another: set --i (0, 1, 2...) on each. Capped at 5 steps so
+// long lists do not drag.
+.stagger-in {
+  animation: mixin-fadeIn var(--dur-slow) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 5) * 60ms);
+}
+
+// Below the fold, the entrance waits for the scroll (useReveal) and then plays without queueing
+.stagger-in[data-reveal="wait"] {
+  animation: none;
+  opacity: 0;
+}
+
+.stagger-in[data-reveal="in"] {
+  animation-delay: 0ms;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  border: 0.1rem solid var(--color-primary-70);
+  border-radius: 0.5rem;
+  background: var(--color-black);
+  font-size: 0.9rem;
+  translate: 0 -250%;
+  transition: translate var(--dur-base) var(--ease-out);
+
+  &:focus {
+    translate: 0 0;
+  }
+}
+
 @each $name, $vals in typography.$headings {
   .#{$name} {
-    @include mixins.type-style(list.nth($vals, 1), list.nth($vals, 2), list.nth($vals, 3), list.nth($vals, 4))
+    @include mixins.type-style(
+      list.nth($vals, 1),
+      list.nth($vals, 2),
+      list.nth($vals, 3),
+      list.nth($vals, 4)
+    );
   }
 }
 
 @each $name, $vals in typography.$paragraphs {
   .#{$name} {
-    @include mixins.type-style(list.nth($vals, 1), list.nth($vals, 2), list.nth($vals, 3), list.nth($vals, 4));
+    @include mixins.type-style(
+      list.nth($vals, 1),
+      list.nth($vals, 2),
+      list.nth($vals, 3),
+      list.nth($vals, 4)
+    );
   }
 }
 
 @each $name, $vals in typography.$text-utility {
   .#{$name} {
-    @include mixins.type-style(list.nth($vals, 1), list.nth($vals, 2), list.nth($vals, 3), list.nth($vals, 4));
+    @include mixins.type-style(
+      list.nth($vals, 1),
+      list.nth($vals, 2),
+      list.nth($vals, 3),
+      list.nth($vals, 4)
+    );
   }
 }
 
@@ -52,5 +165,19 @@ a {
   @include mixins.displayFlex($jc: center, $fd: column);
   height: 100dvh; // this fixes the mobile layout problem - footer not visible
   z-index: 1;
-  overflow: hidden;
+  overflow: clip; // not "hidden": a focused element can still scroll that sideways
+}
+
+// Safety net for the OS "reduce motion" setting: every animation and transition collapses to its
+// end state. Components with their own reduced-motion handling (quotes, skills) still apply.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

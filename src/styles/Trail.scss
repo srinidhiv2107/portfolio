@@ -1,0 +1,154 @@
+// The left line of the frame doubles as a branch in a git graph: it lights up down to where the
+// visitor is reading (useTrail), and each section divider is a commit on it. --gutter and --trail-x
+// are set on .main-content. Lines are 1px, the light and nodes are odd sizes placed at whole-pixel
+// offsets: that centres them on the lines exactly.
+.journey {
+  // the frame's left line, seen from the content
+  --node-x: calc(var(--trail-x) - var(--gutter));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.trail {
+  position: absolute;
+  top: 0;
+  left: var(--node-x);
+  height: 100%;
+  pointer-events: none;
+
+  // the lit part: a border as thick as the frame's, so the two render identically
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: var(--lit, 0px);
+    border-left: 1px solid var(--color-signal);
+    box-shadow: 0 0 0.5rem rgba(var(--palette-signal), 0.6);
+  }
+
+  // the reader's place: a point of light, smaller than the nodes so that it passes through them
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: var(--lit, 0px);
+    left: -4px;
+    width: 9px;
+    height: 9px;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow:
+      0 0 6px 2px var(--color-signal),
+      0 0 10px 2px rgba(var(--palette-signal), 0.45);
+  }
+}
+
+// Before the first scroll it sends out a slow ripple: there is more below
+.journey[data-at-start] .trail::after {
+  animation: ripple 2.4s var(--ease-out) infinite;
+}
+
+@keyframes ripple {
+  0% {
+    box-shadow:
+      0 0 6px 2px var(--color-signal),
+      0 0 0 0 rgba(var(--palette-signal), 0.6);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 6px 2px var(--color-signal),
+      0 0 0 10px rgba(var(--palette-signal), 0);
+  }
+}
+
+.trail-node {
+  position: absolute;
+  z-index: 1;
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: #02030e;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+
+  // a ring around a dot
+  &[data-lit] {
+    border-color: var(--color-signal);
+    background: var(--color-signal);
+    box-shadow:
+      inset 0 0 0 3px #02030e,
+      0 0 6px rgba(var(--palette-signal), 0.7);
+  }
+}
+
+.section-head {
+  position: relative;
+  width: 100%;
+  margin-bottom: clamp(1rem, 0.875rem + 0.556vw, 1.5rem);
+
+  .trail-node {
+    top: -9px;
+    left: calc(var(--node-x) - 9px);
+  }
+
+  &__rule {
+    position: absolute;
+    top: 0;
+    left: var(--node-x);
+    right: calc(var(--inset) * -1);
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-primary-70), var(--color-primary-30));
+
+    // draws itself across once the trail arrives
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--color-signal), transparent 70%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.9s var(--ease-out);
+    }
+  }
+
+  .trail-node[data-lit] ~ .section-head__rule::after {
+    transform: scaleX(1);
+  }
+
+  // hangs from the rule like the nav does from the top, mirrored
+  &__tab {
+    position: relative;
+    width: fit-content;
+    margin-left: var(--node-x);
+    padding: 0.3rem 1rem 0.45rem calc(var(--node-x) * -1);
+    // cuts the hanging shape off straight where it meets the trail
+    clip-path: inset(-2rem -6rem -2rem 1px);
+
+    &::before {
+      content: "";
+      position: absolute;
+      // starts under the rule, and runs past the trail to be cut there
+      inset: 1px 0 0 -8px;
+      transform: skewX(var(--neg-skew-angle));
+      transform-origin: bottom left;
+      border-right: 3px solid var(--color-primary-70);
+      border-bottom: 1px solid var(--color-primary-70);
+      border-bottom-right-radius: 1.2rem;
+    }
+  }
+
+  .section-head__title {
+    position: relative;
+    font-size: clamp(1.1rem, 0.875rem + 1vw, 2rem);
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+  }
+}

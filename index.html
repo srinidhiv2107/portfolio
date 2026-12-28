@@ -2,16 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/sv.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#02030e" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Srinidhi</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" />
+    <script>
+      // The welcome intro plays on the first visit of a session to the home page, unless the visitor
+      // prefers reduced motion. Until it ends, a dark cover keeps the prerendered page from
+      // flashing and the page's entrance animations wait (see main.jsx).
+      try {
+        if (
+          location.pathname === "/" &&
+          !sessionStorage.getItem("introSeen") &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          sessionStorage.setItem("introSeen", "1");
+          document.documentElement.classList.add("intro-pending");
+          setTimeout(() => document.documentElement.classList.remove("intro-pending"), 10000);
+        }
+      } catch {
+        // storage blocked: no intro
+      }
+    </script>
+    <style>
+      html.intro-pending::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: #02030e;
+      }
+      html.intro-pending #root * {
+        animation-play-state: paused;
+      }
+    </style>
+    <link
+      rel="preload"
+      href="/src/assets/fonts/space-grotesk-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // /experience/ and /projects/ open the page at that section, before the first paint
+      var section = document.getElementById(location.pathname.split("/")[1]);
+      var main = document.getElementById("main");
+      if (section && main) {
+        main.scrollTop = section.getBoundingClientRect().top - main.getBoundingClientRect().top;
+      }
+    </script>
+    <div id="intro-root"></div>
     <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>

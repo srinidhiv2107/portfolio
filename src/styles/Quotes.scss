@@ -16,19 +16,23 @@
   &-label {
     @include mixins.displayFlex($ga: 0.5rem);
     padding: 0.4rem 1.5rem 0.4rem 1rem;
+    border-bottom: 0;
+    border-left: 0;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
 
-    p,
-    span {
+    .quotes-label__text,
+    .arrow-icon {
       transform: skewX(var(--neg-skew-angle));
       text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
     }
 
-    p {
+    .quotes-label__text {
       font-size: clamp(0.9rem, 0.649rem + 0.401vw, 1.1rem);
     }
 
-    span {
+    .arrow-icon {
       font-size: clamp(1.2rem, 1.15rem + 0.222vw, 1.4rem);
       border: 0.1rem solid var(--color-primary-70);
       border-radius: 0.5rem;
@@ -80,28 +84,56 @@
         transform: skewX(var(--neg-skew-angle)) skewY(var(--neg-skew-angle));
         background: var(--color-primary-70);
       }
-
-      &-text {
-        transform: skewX(var(--neg-skew-angle));
-        padding-right: 0.2rem;
-        font-size: clamp(0.8rem, 0.7rem + 0.444vw, 1.2rem);
-        line-height: 150%;
-
-        span:first-child {
-          display: inline;
-        }
-
-        span:last-child {
-          display: inline-block;
-          margin-left: 0.15rem;
-          width: 0.2rem;
-          height: 1.5em;
-          vertical-align: top;
-          background: var(--color-primary-90);
-          animation: blink 1s step-start infinite;
-        }
-      }
     }
+  }
+}
+
+// The scrolling line: fixed height so nothing around it moves. Counter-skewed so its clipping
+// box is straight; the left edge fades once older words have slid out of view (data-faded).
+.quotes-viewport {
+  min-width: 0;
+  height: 1.5em;
+  transform: skewX(var(--neg-skew-angle));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  font-size: clamp(0.8rem, 0.7rem + 0.444vw, 1.2rem);
+  line-height: 1.5;
+  white-space: nowrap;
+
+  &[data-faded] {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+  }
+
+  .quotes-text {
+    display: inline-block;
+    padding-right: 0.2rem;
+    animation: quote-in var(--dur-slow) var(--ease-out) backwards;
+  }
+
+  .quotes-caret {
+    display: inline-block;
+    margin-left: 0.15rem;
+    width: 0.2rem;
+    height: 1.5em;
+    vertical-align: top;
+    background: var(--color-primary-90);
+    animation: blink 1s step-start infinite;
+  }
+}
+
+@keyframes quote-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quotes-viewport .quotes-caret {
+    display: none;
   }
 }
 

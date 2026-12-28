@@ -1,0 +1,27 @@
+@use "mixins";
+
+.not-found-container {
+  @include mixins.displayFlex($fd: column, $ga: 0.8rem);
+  margin: auto 0;
+  width: 100%;
+  text-align: center;
+  @include mixins.fadeIn;
+
+  .not-found__code {
+    color: var(--color-signal);
+    text-shadow: 0 0 1.5rem rgba(var(--palette-signal), 0.45);
+  }
+
+  .not-found__link {
+    margin-top: 0.8rem;
+    padding: 0.4rem 1rem;
+    border: 0.1rem solid var(--color-primary-80);
+    border-radius: 0.5rem;
+    background: var(--color-primary-20);
+    transition: background var(--dur-base) var(--ease-in-out);
+
+    &:hover {
+      background: var(--color-primary-30);
+    }
+  }
+}

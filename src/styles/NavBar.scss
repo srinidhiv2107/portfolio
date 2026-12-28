@@ -12,14 +12,20 @@
   background: transparent;
   backdrop-filter: blur(var(--glass-blur));
 
-  &-item, &-menu-btn {
+  &-item,
+  &-menu-btn {
     @include mixins.displayFlex;
     border: 0.1rem solid var(--color-primary-80);
     border-radius: 0.5rem;
     background: var(--color-primary-20);
     backdrop-filter: blur(var(--glass-blur));
-    transition: background 0.3s ease-in-out;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
+    transition:
+      background var(--dur-base) var(--ease-in-out),
+      border-color var(--dur-base) var(--ease-in-out),
+      box-shadow var(--dur-base) var(--ease-in-out);
 
     &:hover {
       background: var(--color-primary-30);
@@ -29,13 +35,33 @@
   &-item {
     padding: 0 1.2rem;
 
-    > p {
+    // Two classes, so this size outranks the .p2 type class on the same element
+    > .nav-item__label {
       transform: skewX(var(--neg-skew-angle));
       font-size: clamp(0.9rem, 0.649rem + 0.401vw, 1.1rem);
     }
 
-    &.active {
+    // The current section: a stronger fill, a faint signal edge and a soft glow
+    &[aria-current="location"],
+    &--current,
+    &--current:hover {
+      border-color: rgba(var(--palette-signal), 0.5);
       background: var(--color-primary-40);
+      box-shadow: 0 0 0.9rem var(--color-primary-30);
+    }
+
+    // On narrow screens the tabs give way to this chip plus the menu button
+    &--current,
+    &--current:hover {
+      display: none;
+      cursor: default;
+    }
+
+    // Wide enough for the longest section name, so the chip does not jump while scrolling
+    &--current > .nav-item__label {
+      min-width: 5.2em;
+      text-align: center;
+      animation: label-in var(--dur-base) var(--ease-out);
     }
   }
 
@@ -47,12 +73,10 @@
     > span {
       transform: skewX(var(--neg-skew-angle));
       font-size: 1.2rem;
-      transition: transform 0.3s ease-in-out;
+      transition: transform var(--dur-base) var(--ease-in-out);
 
-      &.arrow-icon {
-        &.rotated {
-          transform: skewX(var(--neg-skew-angle)) rotate(180deg);
-        }
+      &.arrow-icon.rotated {
+        transform: skewX(var(--neg-skew-angle)) rotate(180deg);
       }
     }
 
@@ -73,45 +97,69 @@
     background: var(--color-black);
     opacity: 0;
     z-index: 1000;
-    transition: all 0.4s ease-in-out;
+    transition:
+      grid-template-rows var(--dur-slow) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out);
 
     &.open {
       grid-template-rows: 1fr;
       opacity: 1;
 
-      .nav-menu .nav-item {
+      .nav-item {
         opacity: 1;
       }
     }
 
     .nav-menu {
       @include mixins.displayFlex($fd: column, $ga: 0.4rem);
-      padding: 0.5rem 0.5rem;
+      padding: 0.5rem;
       overflow: hidden;
+    }
 
-      .nav-item {
-        width: 100%;
-        padding: 0 0.5rem;
-        border: none;
-        border-radius: 0.4rem;
-        opacity: 0;
-        transition: all 0.4s ease-in-out;
+    .nav-item {
+      width: 100%;
+      padding: 0 0.5rem;
+      border: none;
+      border-radius: 0.4rem;
+      opacity: 0;
+      transition:
+        opacity var(--dur-slow) var(--ease-out),
+        background var(--dur-base) var(--ease-out);
 
-        > p {
-          transform: skewX(0);
-          font-size: 0.9rem;
-        }
+      &[aria-current="location"] {
+        background: var(--color-primary-40);
+        box-shadow: none;
+      }
+
+      .nav-item__label {
+        transform: none;
+        font-size: 0.9rem;
       }
     }
   }
 }
 
-@media screen and (max-width: 900px){
+@media screen and (max-width: 900px) {
   .nav {
     padding: 0.5rem clamp(0.7rem, 0.531rem + 0.75vw, 1rem);
 
     &-item {
       padding: 0 clamp(0.8rem, 0.688rem + 0.5vw, 1rem);
     }
+
+    &-item--tab {
+      display: none;
+    }
+
+    &-item--current,
+    &-item--current:hover {
+      display: flex;
+    }
+  }
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
   }
 }

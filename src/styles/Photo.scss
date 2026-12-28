@@ -1,20 +1,25 @@
 @use "mixins";
 
-.photo-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--color-black);
-  backdrop-filter: blur(10px);
-  z-index: 1000;
-}
+// Opaque, so the bubble stays readable over the page: the primary tint laid on black
+$bubble-background: linear-gradient(var(--color-primary-30), var(--color-primary-30))
+  var(--color-black);
 
 .space-photo-holder {
   position: relative;
   transform-style: preserve-3d;
   display: inline-block;
+  pointer-events: none;
+
+  &.asking {
+    z-index: 1000;
+
+    // Below the photo the bubble lands on the social links, so they step aside while it is open
+    @media screen and (max-width: 1100px) {
+      + .social-links {
+        visibility: hidden;
+      }
+    }
+  }
 
   .speech-bubble {
     position: absolute;
@@ -24,9 +29,11 @@
     width: 20rem;
     padding: 1rem 1.5rem;
     border-radius: 1rem;
-    background: var(--color-primary-30);
+    background: $bubble-background;
     animation: floatIn 1s ease-in-out forwards;
+    pointer-events: auto;
 
+    // the two small "thought" triangles pointing back at the photo
     &::before,
     &::after {
       content: "";
@@ -40,10 +47,12 @@
       background: inherit;
       clip-path: polygon(0 0, 0 100%, 100% 100%, 0 0);
     }
+
     &::after {
       left: -0.45rem;
     }
 
+    // below the photo on narrower screens
     @media screen and (max-width: 1100px) {
       all: unset;
       position: absolute;
@@ -53,8 +62,9 @@
       width: 15rem;
       padding: 1rem 1.5rem;
       border-radius: 1rem;
-      background: var(--color-primary-30);
+      background: $bubble-background;
       animation: floatInMobile 1s ease-in-out forwards;
+      pointer-events: auto;
 
       &::before,
       &::after {
@@ -110,7 +120,6 @@
       background: var(--color-primary);
       color: var(--color-white);
       font-family: var(--ff), sans-serif;
-
       font-size: clamp(0.9rem, 0.825rem + 0.333vw, 1.2rem);
       transition: background 0.2s ease-in-out;
 
@@ -200,11 +209,7 @@
   position: absolute;
   width: min(6px, 1.5vw);
   height: min(6px, 1.5vw);
-  background: radial-gradient(
-    circle,
-    rgba(0, 200, 255, 0.8) 0%,
-    rgba(0, 200, 255, 0) 70%
-  );
+  background: radial-gradient(circle, rgba(0, 200, 255, 0.8) 0%, rgba(0, 200, 255, 0) 70%);
   border-radius: 50%;
   box-shadow: 0 0 min(10px, 2.5vw) rgba(0, 200, 255, 0.6);
   animation: particleGlow 2s ease-in-out infinite alternate;
@@ -232,20 +237,12 @@
 }
 
 .orbit-2 .particle {
-  background: radial-gradient(
-    circle,
-    rgba(150, 100, 255, 0.8) 0%,
-    rgba(150, 100, 255, 0) 70%
-  );
+  background: radial-gradient(circle, rgba(150, 100, 255, 0.8) 0%, rgba(150, 100, 255, 0) 70%);
   box-shadow: 0 0 min(10px, 2.5vw) rgba(150, 100, 255, 0.6);
 }
 
 .orbit-3 .particle {
-  background: radial-gradient(
-    circle,
-    rgba(0, 255, 150, 0.8) 0%,
-    rgba(0, 255, 150, 0) 70%
-  );
+  background: radial-gradient(circle, rgba(0, 255, 150, 0.8) 0%, rgba(0, 255, 150, 0) 70%);
   box-shadow: 0 0 min(10px, 2.5vw) rgba(0, 255, 150, 0.6);
 }
 

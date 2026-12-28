@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { GridLoader } from "react-spinners";
 import "../styles/PDFViewer.scss";
 
@@ -13,14 +13,11 @@ const PDFViewer = ({ togglePDF }) => {
       }}
     >
       <div className="pdf-viewer-container">
-        {isLoading &&
+        {isLoading && (
           <div className="pdf-loader">
-            <GridLoader
-              size={8}
-              color="#FFFFFF"
-            />
+            <GridLoader size={8} color="#FFFFFF" />
           </div>
-        }
+        )}
         <iframe
           src="https://drive.google.com/file/d/1-sZ2IrNiCJMAVxd0TzE3ec3eZnxcDArW/preview"
           allow="autoplay"

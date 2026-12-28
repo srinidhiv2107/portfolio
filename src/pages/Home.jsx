@@ -1,17 +1,16 @@
-import React from 'react';
-import myPhoto from "../assets/my-photos/my-photo.jpg";
-import Photo from "./Photo.jsx";
-import About from "./About.jsx";
-import Skills from "./Skills.jsx";
+import myPhoto from "../assets/my-photos/my-photo.webp";
+import Photo from "../components/Photo.jsx";
+import About from "../components/About.jsx";
+import Skills from "../components/Skills.jsx";
 import "../styles/Home.scss";
-import SocialLinks from "./SocialLinks.jsx";
+import SocialLinks from "../components/SocialLinks.jsx";
 
 const Home = () => {
   return (
     <div className="home-container">
       <div className="photo-links-about-wrapper">
         <div className="photo-links-wrapper">
-          <Photo photoSrc={myPhoto} alt={"My Photo"} />
+          <Photo photoSrc={myPhoto} alt="portrait of srinidhi v" />
           <SocialLinks />
         </div>
         <About />

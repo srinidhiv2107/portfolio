@@ -1,101 +1,109 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useApplicationContext, sections } from "../contexts/ContextProvider.jsx";
+import { useEffect, useRef, useState } from "react";
+import { useApplicationContext } from "../hooks/useApplicationContext.js";
+import { useMediaQuery } from "../hooks/useMediaQuery.js";
+import Icon from "./Icon.jsx";
+import { sections } from "../constants/sections.js";
+import AppLink from "./AppLink.jsx";
 import "../styles/NavBar.scss";
 
+// Below this width the tabs collapse into the current section plus a dropdown
+const COMPACT_QUERY = "(max-width: 900px)";
+
+const NavItem = ({ section, isActive, onNavigate, isTab = false }) => (
+  <AppLink
+    section={section}
+    className={isTab ? "nav-item nav-item--tab" : "nav-item"}
+    aria-current={isActive ? "location" : undefined}
+    onNavigate={onNavigate}
+  >
+    <span className="nav-item__label p2">{section}</span>
+  </AppLink>
+);
+
 const NavBar = () => {
-  const { activeSection, setActiveSection } = useApplicationContext();
-  const [showOnlyActiveSection, setShowOnlyActiveSection] = useState(
-    window.matchMedia("(max-width: 900px)").matches
-  );
-  const [menuToggle, setMenuToggle] = useState(false);
+  const { activeSection } = useApplicationContext();
+  const isCompact = useMediaQuery(COMPACT_QUERY);
+  const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const menuBtnRef = useRef(null);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 900px)");
-    const handleMediaChange = () => {
-      setShowOnlyActiveSection(mediaQuery.matches);
-      if(!mediaQuery.matches) setMenuToggle(false);
-    }
-
-    mediaQuery.addEventListener("change", handleMediaChange);
-    return () => {
-      mediaQuery.removeEventListener("change", handleMediaChange);
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        menuBtnRef.current &&
-        !menuBtnRef.current.contains(event.target)
-      )
-        setMenuToggle(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  const handleActiveSectionChange = (section) => {
-    setActiveSection(section);
+  // The dropdown only exists in compact mode: leaving it closes the menu
+  const [wasCompact, setWasCompact] = useState(isCompact);
+  if (wasCompact !== isCompact) {
+    setWasCompact(isCompact);
+    if (!isCompact) setMenuOpen(false);
   }
 
-  const handleMenuToggle = () => {
-    setMenuToggle(!menuToggle);
-  }
+  // While the dropdown is open: close on outside click and on Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target) && !menuBtnRef.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuBtnRef.current?.focus();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
-      <div className="nav">
-        {showOnlyActiveSection? (
-          <div className="nav-item active">
-            <p className="p2">
-              {activeSection}
-            </p>
-          </div>
-          ): (sections.map((item, index) => (
-            <div
-              key={index}
-              className={`nav-item ${activeSection === item ? 'active' : ''}`}
-              onClick={() => handleActiveSectionChange(item)}
-            >
-              <p className="p2">
-                {item}
-              </p>
-            </div>
-          )))
-        }
-        <div
-          className="nav-menu-btn"
-          onClick={handleMenuToggle}
-          ref={menuBtnRef}
-        >
-          <span
-            className={`material-symbols-rounded arrow-icon ${menuToggle? 'rotated': ''}`}>
-            arrow_drop_down
+      <nav className="nav" aria-label="primary">
+        {/* Which of the two shows is decided in CSS, so the prerendered page fits every screen */}
+        {sections.map((section) => (
+          <NavItem key={section} section={section} isActive={activeSection === section} isTab />
+        ))}
+        <span className="nav-item nav-item--current">
+          {/* keyed, so the name fades in each time the section changes */}
+          <span key={activeSection} className="nav-item__label p2">
+            {activeSection ?? "404"}
           </span>
-        </div>
-      </div>
-      <div className={`nav-menu-container ${menuToggle? 'open': ''}`}>
-        <div className="nav-menu" ref={menuRef}>
-          {sections.map((item, index) => (
-            <div
-              key={index}
-              className={`nav-item ${activeSection === item ? 'active' : ''}`}
-              onClick={() => handleActiveSectionChange(item)}
-            >
-              <p className="p2">
-                {item}
-              </p>
-            </div>
+        </span>
+        <button
+          type="button"
+          className="nav-menu-btn"
+          ref={menuBtnRef}
+          aria-label="sections menu"
+          aria-expanded={menuOpen}
+          aria-controls="nav-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className={`icon arrow-icon ${menuOpen ? "rotated" : ""}`} aria-hidden="true">
+            <Icon name="arrow_drop_down" />
+          </span>
+        </button>
+      </nav>
+      <nav
+        id="nav-menu"
+        className={`nav-menu-container ${menuOpen ? "open" : ""}`}
+        aria-label="sections"
+        ref={menuRef}
+        inert={!menuOpen}
+      >
+        <div className="nav-menu">
+          {sections.map((section) => (
+            <NavItem
+              key={section}
+              section={section}
+              isActive={activeSection === section}
+              onNavigate={closeMenu}
+            />
           ))}
         </div>
-      </div>
+      </nav>
     </>
   );
 };

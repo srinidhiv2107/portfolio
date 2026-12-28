@@ -1,39 +1,57 @@
-import React, { useEffect } from 'react';
-import { useApplicationContext } from "../contexts/ContextProvider.jsx";
-import { trackSectionView } from "../utils/analytics.js";
-import Home from "../components/Home.jsx";
-import Experience from "./Experience.jsx";
-import Projects from "./Projects.jsx";
-// import Resume from "./Resume.jsx";
+import { useEffect, useRef } from "react";
+import { useApplicationContext } from "../hooks/useApplicationContext.js";
+import { useSectionScroll } from "../hooks/useSectionScroll.js";
+import { useReveal } from "../hooks/useReveal.js";
+import { useTrail } from "../hooks/useTrail.js";
+import { sections } from "../constants/sections.js";
+import { applyHead } from "../utils/documentHead.js";
+import Home from "../pages/Home.jsx";
+import Experience from "../pages/Experience.jsx";
+import Projects from "../pages/Projects.jsx";
+import NotFound from "../pages/NotFound.jsx";
+// import Resume from "../pages/Resume.jsx";
 import "../styles/MainContent.scss";
+import "../styles/Trail.scss";
+
+const SECTION_CONTENT = {
+  about: Home,
+  experience: Experience,
+  projects: Projects,
+  // resume: Resume,
+};
 
 const MainContent = () => {
-  const { activeSection } = useApplicationContext();
+  const { page, activeSection, scrollRequest, showSection } = useApplicationContext();
+  const mainRef = useRef(null);
+  const onSite = activeSection !== null; // false on the 404 view
 
   useEffect(() => {
-    trackSectionView(activeSection);
-  }, [activeSection]);
+    applyHead(page);
+  }, [page]);
 
-  const renderSection = () => {
-    switch(activeSection) {
-      case 'home':
-        return <Home />;
-      case 'experience':
-        return <Experience />;
-      case 'projects':
-        return <Projects />;
-      // case 'resume':
-      //   return <Resume />;
-      default:
-        return <Home />;
-    }
-  };
+  useSectionScroll(mainRef, { enabled: onSite, activeSection, scrollRequest, showSection });
+  useReveal(mainRef, onSite);
+  useTrail(mainRef, onSite);
 
   return (
     <div className="main-content-container">
-      <div className="main-content">
-        {renderSection()}
-      </div>
+      <main id="main" className="main-content" ref={mainRef} tabIndex={-1}>
+        {onSite ? (
+          <div className="journey">
+            <div className="trail" aria-hidden="true" />
+            {sections.map((id) => {
+              const Content = SECTION_CONTENT[id];
+              return (
+                <section key={id} id={id} className="page-section" aria-label={id} tabIndex={-1}>
+                  <Content />
+                </section>
+              );
+            })}
+          </div>
+        ) : (
+          <NotFound />
+        )}
+      </main>
     </div>
   );
 };
